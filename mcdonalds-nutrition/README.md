@@ -1,6 +1,6 @@
 # 香港麥當勞點餐營養計算器
 
-此靜態網頁部署於既有的 GitHub Pages 使用者網站。頁面只載入本庫的 HTML、CSS、JavaScript 和圖示，不使用後端、分析追蹤或外部程式庫。
+此靜態網頁部署於既有的 GitHub Pages 使用者網站：<https://davetwchiu.github.io/mcdonalds-nutrition/>。網站檔案集中於 `mcdonalds-nutrition/`；根網址只會轉址到此處。頁面只載入本庫的 HTML、CSS、JavaScript 和圖示，不使用後端、分析追蹤或外部程式庫。
 
 ## 資料
 

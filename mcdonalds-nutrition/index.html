@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6c445">
+  <meta name="description" content="香港麥當勞17款包類營養計算器。按數量點餐，即時比較熱量、蛋白質和鈉。">
+  <title>麥當勞點餐計算器｜營養一眼睇</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js?v=b35460e" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="返回頁首">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>營養一眼睇</span>
+    </a>
+    <a class="top-link" href="#sources">資料來源</a>
+  </header>
+  <main id="top" class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> 香港麥當勞 · 點餐小幫手</p>
+        <h1 id="page-title">今餐想點？<br><em>逐款加包，營養即時計。</em></h1>
+        <p class="hero-text">選擇你想食的包，份量、熱量、蛋白質和鈉會即時更新。想走配料或加肉，也可以試算。</p>
+        <div class="hero-pills"><span>17 款官方包類</span><span>不用登入</span><span>本機可離線使用</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun-disc"></div>
+        <div class="burger"><div class="bun-top"><b></b><b></b><b></b><b></b><b></b></div><div class="lettuce"></div><div class="cheese"></div><div class="patty"></div><div class="bun-bottom"></div></div>
+        <div class="art-note">今餐<br>自己話事</div><div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✳</div>
+      </div>
+    </section>
+    <section class="data-note" aria-label="資料狀態">
+      <span class="official-dot"></span>
+      <span><strong>官方完整包類數據：</strong>每款一個，不包括飲品和配菜；資料核對日期 <time datetime="2026-12-08">2026 年 12 月 8 日</time>。</span>
+      <a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港官方包類目錄 ↗</a>
+    </section>
+    <section class="targets-panel panel" aria-labelledby="targets-title">
+      <div class="panel-heading"><div><p class="eyebrow small">按你需要設定</p><h2 id="targets-title">今餐參考目標</h2></div><p class="muted">留空即不比較；不會預設個人目標。</p></div>
+      <div class="target-grid">
+        <label class="target-field"><span>熱量上限 <small>kcal</small></span><input id="target-kcal" type="number" min="0" step="10" inputmode="decimal" placeholder="未設定"></label>
+        <label class="target-field"><span>蛋白質至少 <small>g</small></span><input id="target-protein" type="number" min="0" step="1" inputmode="decimal" placeholder="未設定"></label>
+        <label class="target-field"><span>鈉上限 <small>mg</small></span><input id="target-sodium" type="number" min="0" step="50" inputmode="decimal" placeholder="未設定"></label>
+        <label class="remember-control"><input id="remember-choice" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span><strong>記住此裝置上的點餐</strong><small id="remember-note">預設不儲存；開啟後只存於此瀏覽器</small></span></label>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menu-title">
+      <div class="section-heading"><div><p class="eyebrow small">先揀包，再調配料</p><h2 id="menu-title">包類餐牌 <span class="count-tag">17 款</span></h2></div><button id="reset-order" class="text-button" type="button">清除點餐 ↺</button></div>
+      <div class="menu-tools">
+        <label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">搜尋包類</span><input id="search-products" type="search" placeholder="搜尋：魚柳、雞腿、芝士…" autocomplete="off"></label>
+        <div class="filter-chips" role="group" aria-label="按類別篩選">
+          <button class="chip active" type="button" data-filter="all" aria-pressed="true">全部</button><button class="chip" type="button" data-filter="牛肉" aria-pressed="false">牛肉</button><button class="chip" type="button" data-filter="雞肉" aria-pressed="false">雞肉</button><button class="chip" type="button" data-filter="其他" aria-pressed="false">其他</button>
+        </div>
+      </div>
+      <div class="sort-row"><span>排序</span><button type="button" class="sort-button selected" data-sort="kcal">低熱量</button><button type="button" class="sort-button" data-sort="protein">高蛋白</button><button type="button" class="sort-button" data-sort="sodium">低鈉</button><button type="button" class="sort-button" data-sort="efficiency">蛋白效率</button></div>
+      <div id="product-list" class="product-grid" aria-live="polite"></div><p id="no-products" class="empty-state" hidden>找不到符合的包類，試下其他搜尋字眼。</p>
+    </section>
+    <section class="sauce-section panel" aria-labelledby="sauce-title">
+      <div class="section-heading"><div><p class="eyebrow small">獨立醬汁包 · 香港官方數據</p><h2 id="sauce-title">想另外加醬？</h2></div><p class="muted">按每份官方醬包計算，與漢堡內的醬汁份量分開。</p></div>
+      <div id="sauce-list" class="sauce-grid"></div>
+    </section>
+    <section class="combo-section" aria-labelledby="combo-title">
+      <div class="section-heading"><div><p class="eyebrow small">組合靈感 · 官方數據加總</p><h2 id="combo-title">幾款常見配搭</h2></div><p class="muted">撳「套用」即可放入上面的點餐。</p></div>
+      <div id="combo-list" class="combo-grid"></div>
+    </section>
+    <section id="sources" class="sources-panel panel" aria-labelledby="sources-title">
+      <details><summary id="sources-title"><span><span class="eyebrow small">資料、估算和限制</span><strong>每個數字從哪裏來？</strong></span><span class="details-arrow" aria-hidden="true">⌄</span></summary>
+        <div class="sources-content">
+          <div class="source-key">
+            <div><span class="badge badge-official">香港官方</span><p>17 款完整包類及獨立醬汁包營養數值。官方走醬版本直接使用該款整包數字。</p></div>
+            <div><span class="badge badge-difference">差分推算</span><p>以香港官方兩款產品的營養差額推算食材，例如牛肉餅、板燒雞腿肉和雞蛋；假設其他配料大致相同。</p></div>
+            <div><span class="badge badge-overseas">海外參考</span><p>麵包、芝士、豬柳、酸瓜、洋蔥等只作低信心估算。各地配方和份量不同，香港沒有獨立食材化驗值。</p></div>
+            <div><span class="badge badge-unknown">未能估算</span><p>沒有足夠數據時保持未知；移除該食材後，受影響的總數會顯示「未能估算」，不會當作零。</p></div>
+          </div>
+          <div class="source-links"><p><a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港麥當勞包類營養目錄 ↗</a></p><p><a href="https://www.mcdonalds.com.hk/en/nutrition_category/condiment/" target="_blank" rel="noreferrer">香港麥當勞醬汁營養目錄 ↗</a></p><p><a href="https://github.com/davetwchiu/david-knowledge-vault/blob/ea797caca900454b8bd1b2a5903be01ab691a12b/30%20Research/Hong%20Kong%20McDonalds%20Burger%20Nutrition%202026-12-08.md" target="_blank" rel="noreferrer">食材差分、海外參考及估算限制（2026-12-08）↗</a></p><p><a href="https://mcdonaldsnutrition.com/mcdonalds-mcdouble" target="_blank" rel="noreferrer">海外漢堡食材參考 ↗</a></p></div>
+          <p class="caution-note">獨立醬包與漢堡內醬汁份量不同，不能直接互換。客製後數字是試算，並不代表餐廳一定接受該改法。完整包類數值也會隨產品配方更新。</p>
+          <p class="privacy-note">本頁是純前端工具，沒有登入、後端或追蹤分析。點餐及你輸入的目標只留在本機；只有開啟「記住此裝置上的點餐」才會寫入本機儲存。</p>
+        </div>
+      </details>
+    </section>
+  </main>
+  <aside class="order-dock" aria-label="目前點餐合計"><div class="dock-inner"><div class="dock-title"><span class="live-dot"></span><strong>你這餐</strong><span id="item-count">未選包類</span></div><div id="totals" class="total-grid" aria-live="polite"></div><div id="target-status" class="target-status" aria-live="polite"></div></div></aside>
+  <footer class="footer"><p>香港麥當勞 · 營養資料截至 2026-12-08</p><a href="#top">返回頁首 ↑</a></footer>
+</body>
+</html>
