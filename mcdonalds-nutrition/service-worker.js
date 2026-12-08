@@ -1,13 +1,16 @@
 "use strict";
 
-const CACHE_NAME = "hk-mcd-nutrition-2026-12-08-v5";
+const CACHE_NAME = "hk-mcd-nutrition-2026-12-08-v6";
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js?v=20261208-daily-references",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./apple-touch-icon.png",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
