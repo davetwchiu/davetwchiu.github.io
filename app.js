@@ -236,8 +236,15 @@
     return items;
   }
   function renderProducts() {
+    const openProducts = new Set(Array.from($("#product-list").querySelectorAll(".product-card details[open]"))
+      .map((details) => details.closest(".product-card").dataset.productId));
     const items = filteredProducts();
-    $("#product-list").innerHTML = items.map(renderProductCard).join("");
+    const list = $("#product-list");
+    list.innerHTML = items.map(renderProductCard).join("");
+    list.querySelectorAll(".product-card").forEach((card) => {
+      const details = card.querySelector("details");
+      if (details && openProducts.has(card.dataset.productId)) details.open = true;
+    });
     $("#no-products").hidden = items.length > 0;
   }
   function renderSauces() {
