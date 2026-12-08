@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js?v=b35460e" defer></script>
+  <script src="./app.js?v=20261208-daily-references" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -39,12 +39,22 @@
       <a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港官方包類目錄 ↗</a>
     </section>
     <section class="targets-panel panel" aria-labelledby="targets-title">
-      <div class="panel-heading"><div><p class="eyebrow small">按你需要設定</p><h2 id="targets-title">今餐參考目標</h2></div><p class="muted">留空即不比較；不會預設個人目標。</p></div>
+      <div class="panel-heading"><div><p class="eyebrow small">非必填 · 個人資料只在此頁計算</p><h2 id="targets-title">你的每日參考</h2></div><p class="muted">填寫後，餐點會顯示每日參考百分比。</p></div>
+      <div class="profile-grid">
+        <label class="profile-field"><span>性別 <small>參考表分類</small></span><select id="profile-sex"><option value="">未選擇</option><option value="male">男</option><option value="female">女</option><option value="unspecified">不指定</option></select></label>
+        <label class="profile-field"><span>年齡 <small>歲</small></span><input id="profile-age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="例如 30"></label>
+        <label class="profile-field"><span>體重 <small>kg</small></span><input id="profile-weight" type="number" min="1" max="300" step="0.1" inputmode="decimal" placeholder="例如 60"></label>
+        <label class="profile-field"><span>生活活動量 <small>按日常活動</small></span><select id="profile-activity"><option value="">未選擇</option><option value="low">低：多數時間坐</option><option value="medium">中：常走動</option><option value="high">高：體力工作／大量運動</option></select></label>
+      </div>
+      <p class="profile-note">熱量採香港衞生署引用的《中國居民膳食營養素參考攝入量（2023版）》成人參考，按性別、年齡和活動量；屬群體參考值，沒有按體重調整。蛋白質按體重 × 0.83 g/kg/日；鈉按成人每日不多於 2,000 mg。只供一般成人參考；未涵蓋18歲以下、懷孕或哺乳期及特殊健康狀況。</p>
+      <p class="profile-privacy">個人資料只留在目前頁面，不會儲存或上傳。</p>
+      <div class="target-divider"></div>
+      <div class="target-subheading"><h3>今餐自訂目標</h3><p>留空即不比較；不會預設目標。</p></div>
       <div class="target-grid">
         <label class="target-field"><span>熱量上限 <small>kcal</small></span><input id="target-kcal" type="number" min="0" step="10" inputmode="decimal" placeholder="未設定"></label>
         <label class="target-field"><span>蛋白質至少 <small>g</small></span><input id="target-protein" type="number" min="0" step="1" inputmode="decimal" placeholder="未設定"></label>
         <label class="target-field"><span>鈉上限 <small>mg</small></span><input id="target-sodium" type="number" min="0" step="50" inputmode="decimal" placeholder="未設定"></label>
-        <label class="remember-control"><input id="remember-choice" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span><strong>記住此裝置上的點餐</strong><small id="remember-note">預設不儲存；開啟後只存於此瀏覽器</small></span></label>
+        <label class="remember-control"><input id="remember-choice" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span><strong>記住此裝置上的點餐</strong><small id="remember-note">預設不儲存；開啟只記點餐及今餐目標</small></span></label>
       </div>
     </section>
     <section class="menu-section" aria-labelledby="menu-title">
@@ -75,9 +85,9 @@
             <div><span class="badge badge-overseas">海外參考</span><p>麵包、芝士、豬柳、酸瓜、洋蔥等只作低信心估算。各地配方和份量不同，香港沒有獨立食材化驗值。</p></div>
             <div><span class="badge badge-unknown">未能估算</span><p>沒有足夠數據時保持未知；移除該食材後，受影響的總數會顯示「未能估算」，不會當作零。</p></div>
           </div>
-          <div class="source-links"><p><a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港麥當勞包類營養目錄 ↗</a></p><p><a href="https://www.mcdonalds.com.hk/en/nutrition_category/condiment/" target="_blank" rel="noreferrer">香港麥當勞醬汁營養目錄 ↗</a></p><p><a href="https://github.com/davetwchiu/david-knowledge-vault/blob/ea797caca900454b8bd1b2a5903be01ab691a12b/30%20Research/Hong%20Kong%20McDonalds%20Burger%20Nutrition%202026-12-08.md" target="_blank" rel="noreferrer">食材差分、海外參考及估算限制（2026-12-08）↗</a></p><p><a href="https://mcdonaldsnutrition.com/mcdonalds-mcdouble" target="_blank" rel="noreferrer">海外漢堡食材參考 ↗</a></p></div>
+          <div class="source-links"><p><a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港麥當勞包類營養目錄 ↗</a></p><p><a href="https://www.mcdonalds.com.hk/en/nutrition_category/condiment/" target="_blank" rel="noreferrer">香港麥當勞醬汁營養目錄 ↗</a></p><p><a href="https://www.chp.gov.hk/files/pdf/exn_nutp_058b.pdf" target="_blank" rel="noreferrer">香港衞生署：中國DRIs 2023成人熱量參考 ↗</a></p><p><a href="https://www.cfs.gov.hk/english/nutrient/nutrient.php" target="_blank" rel="noreferrer">香港食安中心：成人蛋白質及鈉參考 ↗</a></p><p><a href="https://github.com/davetwchiu/david-knowledge-vault/blob/ea797caca900454b8bd1b2a5903be01ab691a12b/30%20Research/Hong%20Kong%20McDonalds%20Burger%20Nutrition%202026-12-08.md" target="_blank" rel="noreferrer">食材差分、海外參考及估算限制（2026-12-08）↗</a></p><p><a href="https://mcdonaldsnutrition.com/mcdonalds-mcdouble" target="_blank" rel="noreferrer">海外漢堡食材參考 ↗</a></p></div>
           <p class="caution-note">獨立醬包與漢堡內醬汁份量不同，不能直接互換。客製後數字是試算，並不代表餐廳一定接受該改法。完整包類數值也會隨產品配方更新。</p>
-          <p class="privacy-note">本頁是純前端工具，沒有登入、後端或追蹤分析。點餐及你輸入的目標只留在本機；只有開啟「記住此裝置上的點餐」才會寫入本機儲存。</p>
+          <p class="privacy-note">本頁是純前端工具，沒有登入、後端或追蹤分析。性別、年齡和體重只在目前頁面用來計算百分比，不會寫入本機儲存或上傳；點餐及今餐自訂目標只有在開啟「記住此裝置上的點餐」後才會儲存在此瀏覽器。</p>
         </div>
       </details>
     </section>

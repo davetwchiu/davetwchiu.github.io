@@ -2,6 +2,12 @@
   "use strict";
 
   const STORAGE_KEY = "hk-mcd-nutrition-order-v1";
+  const ADULT_ENERGY_REFERENCES = [
+    { maxAge:49, male:{ low:2150, medium:2550, high:3000 }, female:{ low:1700, medium:2100, high:2450 } },
+    { maxAge:64, male:{ low:1950, medium:2400, high:2800 }, female:{ low:1600, medium:1950, high:2300 } },
+    { maxAge:74, male:{ low:1900, medium:2300, high:null }, female:{ low:1550, medium:1850, high:null } },
+    { maxAge:120, male:{ low:1800, medium:2200, high:null }, female:{ low:1500, medium:1750, high:null } }
+  ];
 
   const PRODUCTS = [
     { id:"200039", name:"漢堡飽", english:"Hamburger", category:"牛肉", kcal:239, protein:12.4, sodium:412, bun:"regular", beef:1, pickle:true, onion:true, inSauce:"茄汁（堡內份量未知）" },
@@ -60,6 +66,7 @@
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
     targets:{ kcal:null, protein:null, sodium:null },
+    profile:{ sex:"", age:null, weight:null, activity:"" },
     sort:"kcal", filter:"all", query:"", remember:false
   };
   const $ = (selector, root) => (root || document).querySelector(selector);
@@ -67,6 +74,43 @@
   const nutrients = ["kcal","protein","sodium"];
   const nutrientLabels = { kcal:"熱量", protein:"蛋白質", sodium:"鈉" };
   const nutrientUnits = { kcal:"kcal", protein:"g", sodium:"mg" };
+
+  function dailyReferences() {
+    const profile = state.profile;
+    const adult = Number.isInteger(profile.age) && profile.age >= 18;
+    let kcal = null;
+    if (adult && (profile.sex === "male" || profile.sex === "female") && profile.activity) {
+      const group = ADULT_ENERGY_REFERENCES.find((item) => profile.age <= item.maxAge);
+      kcal = group ? group[profile.sex][profile.activity] : null;
+    }
+    return {
+      kcal,
+      protein:adult && profile.weight !== null ? profile.weight * 0.83 : null,
+      sodium:adult ? 2000 : null
+    };
+  }
+  function dailyShareText(key,range,reference) {
+    if (range === null) return "每日比例：未能估算（含未知值）";
+    if (reference !== null) {
+      const low = range[0] / reference * 100;
+      const high = range[1] / reference * 100;
+      if (Math.abs(range[1] - range[0]) < 0.0001) return "每日參考 約 " + Math.round(low) + "%";
+      const lowPct = Math.floor(low + 1e-8);
+      const highPct = Math.ceil(high - 1e-8);
+      const percent = lowPct === highPct ? "約 " + Math.round((low + high) / 2) + "%" : "約 " + lowPct + "–" + highPct + "%";
+      return "每日參考 " + percent;
+    }
+    const profile = state.profile;
+    if (Number.isInteger(profile.age) && profile.age < 18) return "成人參考只適用18歲以上";
+    if (profile.age === null) return key === "kcal" ? "填寫資料看比例" : "輸入年齡看比例";
+    if (key === "kcal") {
+      if (profile.sex !== "male" && profile.sex !== "female") return "選擇性別看比例";
+      if (!profile.activity) return "選擇活動量看比例";
+      if (profile.age >= 65 && profile.activity === "high") return "來源未列此參考值";
+    }
+    if (key === "protein" && profile.weight === null) return "輸入體重看比例";
+    return "填寫資料看比例";
+  }
 
   function validCounts(value, validIds) {
     const clean = {};
@@ -261,9 +305,10 @@
       return '<article class="combo-card"><span class="badge badge-official">' + combo.label + ' · 官方數據</span><h3>' + combo.title + '</h3><p class="combo-items">' + itemText + '</p><div class="combo-values"><div>熱量<strong>' + fmtRange(total.kcal) + '</strong></div><div>蛋白質<strong>' + fmtRange(total.protein) + ' g</strong></div><div>鈉<strong>' + fmtRange(total.sodium) + ' mg</strong></div></div><button type="button" class="apply-combo" data-action="combo" data-index="' + index + '">套用此組合</button></article>';
     }).join("");
   }
-  function setMetricCard(key,range) {
+  function setMetricCard(key,range,reference) {
     const value = fmtRange(range);
-    return '<div class="total-card' + (range === null ? " uncertain" : "") + '"><span>' + nutrientLabels[key] + '</span><strong>' + value + (range === null ? "" : ' <small>' + nutrientUnits[key] + '</small>') + '</strong></div>';
+    const share = dailyShareText(key,range,reference);
+    return '<div class="total-card' + (range === null ? " uncertain" : "") + '"><div class="total-row"><span>' + nutrientLabels[key] + '</span><strong>' + value + (range === null ? "" : ' <small>' + nutrientUnits[key] + '</small>') + '</strong></div><small class="daily-share' + (range === null ? " uncertain" : "") + '">' + share + '</small></div>';
   }
   function targetMessage(key,range,target) {
     if (target === null || target === undefined) return "";
@@ -277,8 +322,9 @@
   }
   function renderTotals() {
     const summary = orderTotals(state.quantities,state.sauceQuantities);
+    const references = dailyReferences();
     $("#item-count").textContent = summary.itemCount ? summary.itemCount + " 份" : "未選包類";
-    $("#totals").innerHTML = nutrients.map((key) => setMetricCard(key,summary.total[key])).join("");
+    $("#totals").innerHTML = nutrients.map((key) => setMetricCard(key,summary.total[key],references[key])).join("");
     const statuses = summary.hasItems ? nutrients.map((key) => targetMessage(key,summary.total[key],state.targets[key])).filter(Boolean) : [];
     if (summary.estimated && summary.hasItems) statuses.push({ text:"含食材估算", className:"estimated" });
     else if (summary.hasItems) statuses.push({ text:"官方完整包數據加總", className:"" });
@@ -287,7 +333,7 @@
   }
   function renderRememberState() {
     $("#remember-choice").checked = state.remember;
-    $("#remember-note").textContent = state.remember ? "已開啟；只存於此裝置的瀏覽器" : "預設不儲存；開啟後只存於此瀏覽器";
+    $("#remember-note").textContent = state.remember ? "只記點餐及今餐目標；個人資料不會儲存" : "預設不儲存；開啟只記點餐及今餐目標";
   }
   function renderAll() { renderProducts(); renderSauces(); renderTotals(); renderRememberState(); }
   function changeQuantity(map,id,delta) {
@@ -322,6 +368,16 @@
     $("#menu-title").scrollIntoView({ behavior:"smooth", block:"start" });
   }
   function setTarget(key,raw) { state.targets[key] = validTarget(raw); renderTotals(); saveState(); }
+  function setProfile(key,raw) {
+    if (key === "sex" || key === "activity") state.profile[key] = raw;
+    else if (raw === "") state.profile[key] = null;
+    else {
+      const value = Number(raw);
+      const max = key === "age" ? 120 : 300;
+      state.profile[key] = Number.isFinite(value) && value >= 1 && value <= max && (key !== "age" || Number.isInteger(value)) ? value : null;
+    }
+    renderTotals();
+  }
   function bindEvents() {
     document.addEventListener("click",(event) => {
       const filter = event.target.closest("[data-filter]");
@@ -353,6 +409,10 @@
     $("#target-kcal").addEventListener("input",(event) => setTarget("kcal",event.target.value));
     $("#target-protein").addEventListener("input",(event) => setTarget("protein",event.target.value));
     $("#target-sodium").addEventListener("input",(event) => setTarget("sodium",event.target.value));
+    $("#profile-sex").addEventListener("change",(event) => setProfile("sex",event.target.value));
+    $("#profile-age").addEventListener("input",(event) => setProfile("age",event.target.value));
+    $("#profile-weight").addEventListener("input",(event) => setProfile("weight",event.target.value));
+    $("#profile-activity").addEventListener("change",(event) => setProfile("activity",event.target.value));
     $("#remember-choice").addEventListener("change",(event) => {
       state.remember = event.target.checked;
       if (state.remember) saveState();
