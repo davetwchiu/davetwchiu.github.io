@@ -1,0 +1,19 @@
+{
+  "name": "香港麥當勞點餐營養計算器",
+  "short_name": "營養一眼睇",
+  "description": "香港麥當勞包類點餐和營養試算",
+  "lang": "zh-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ea",
+  "theme_color": "#f6c445",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
