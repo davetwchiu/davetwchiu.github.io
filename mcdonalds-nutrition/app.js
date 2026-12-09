@@ -8,6 +8,7 @@
     { maxAge:74, male:{ low:1900, medium:2300, high:null }, female:{ low:1550, medium:1850, high:null } },
     { maxAge:120, male:{ low:1800, medium:2200, high:null }, female:{ low:1500, medium:1750, high:null } }
   ];
+  const PROTEIN_TARGET_G_PER_KG = { low:1.0, medium:1.2, high:1.6 };
 
   const PRODUCTS = [
     { id:"200039", name:"漢堡飽", english:"Hamburger", category:"牛肉", kcal:239, protein:12.4, sodium:412, bun:"regular", beef:1, pickle:true, onion:true, inSauce:"茄汁（堡內份量未知）" },
@@ -66,7 +67,7 @@
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
     targets:{ kcal:null, protein:null, sodium:null },
-    profile:{ sex:"", age:null, weight:null, activity:"" },
+    profile:{ sex:"", age:null, weight:null, activity:"medium" },
     sort:"kcal", filter:"all", query:"", remember:false
   };
   const $ = (selector, root) => (root || document).querySelector(selector);
@@ -78,6 +79,7 @@
   function dailyReferences() {
     const profile = state.profile;
     const adult = Number.isInteger(profile.age) && profile.age >= 18;
+    const proteinMultiplier = PROTEIN_TARGET_G_PER_KG[profile.activity];
     let kcal = null;
     if (adult && (profile.sex === "male" || profile.sex === "female") && profile.activity) {
       const group = ADULT_ENERGY_REFERENCES.find((item) => profile.age <= item.maxAge);
@@ -85,20 +87,21 @@
     }
     return {
       kcal,
-      protein:adult && profile.weight !== null ? profile.weight * 0.83 : null,
+      protein:adult && profile.weight !== null && Number.isFinite(proteinMultiplier) ? profile.weight * proteinMultiplier : null,
       sodium:adult ? 2000 : null
     };
   }
   function dailyShareText(key,range,reference) {
-    if (range === null) return "每日比例：未能估算（含未知值）";
+    if (range === null) return (key === "protein" ? "目標比例" : "每日比例") + "：未能估算（含未知值）";
     if (reference !== null) {
       const low = range[0] / reference * 100;
       const high = range[1] / reference * 100;
-      if (Math.abs(range[1] - range[0]) < 0.0001) return "每日參考 約 " + Math.round(low) + "%";
+      const label = key === "protein" ? "每日目標" : "每日參考";
+      if (Math.abs(range[1] - range[0]) < 0.0001) return label + " 約 " + Math.round(low) + "%";
       const lowPct = Math.floor(low + 1e-8);
       const highPct = Math.ceil(high - 1e-8);
       const percent = lowPct === highPct ? "約 " + Math.round((low + high) / 2) + "%" : "約 " + lowPct + "–" + highPct + "%";
-      return "每日參考 " + percent;
+      return label + " " + percent;
     }
     const profile = state.profile;
     if (Number.isInteger(profile.age) && profile.age < 18) return "成人參考只適用18歲以上";
@@ -109,6 +112,7 @@
       if (profile.age >= 65 && profile.activity === "high") return "來源未列此參考值";
     }
     if (key === "protein" && profile.weight === null) return "輸入體重看比例";
+    if (key === "protein" && !profile.activity) return "選擇活動量看比例";
     return "填寫資料看比例";
   }
 
