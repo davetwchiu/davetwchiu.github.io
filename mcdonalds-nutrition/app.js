@@ -73,7 +73,7 @@
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
     profile:{ sex:"", age:null, weight:null, activity:"medium", weightChange:0, targetWeeks:12 },
-    sorts:["kcal"], filter:"all", query:"", remember:false
+    sorts:["kcal"], sortTouched:false, filter:"all", query:"", remember:false
   };
   const $ = (selector, root) => (root || document).querySelector(selector);
   const productById = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
@@ -436,9 +436,14 @@
       }
       const sort = event.target.closest("[data-sort]");
       if (sort) {
-        const sortIndex = state.sorts.indexOf(sort.dataset.sort);
-        if (sortIndex >= 0) state.sorts.splice(sortIndex,1);
-        else state.sorts.push(sort.dataset.sort);
+        if (!state.sortTouched) {
+          state.sortTouched = true;
+          state.sorts = sort.dataset.sort === "kcal" ? [] : [sort.dataset.sort];
+        } else {
+          const sortIndex = state.sorts.indexOf(sort.dataset.sort);
+          if (sortIndex >= 0) state.sorts.splice(sortIndex,1);
+          else state.sorts.push(sort.dataset.sort);
+        }
         document.querySelectorAll("[data-sort]").forEach((el) => {
           const priority = state.sorts.indexOf(el.dataset.sort);
           const active = priority >= 0;
