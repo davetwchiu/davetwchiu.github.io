@@ -73,7 +73,7 @@
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
     profile:{ sex:"", age:null, weight:null, activity:"medium", weightChange:0, targetWeeks:12 },
-    sorts:["kcal"], sortTouched:false, filter:"all", query:"", remember:false
+    sort:"kcal", filter:"all", query:"", remember:false
   };
   const $ = (selector, root) => (root || document).querySelector(selector);
   const productById = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
@@ -301,16 +301,10 @@
   function filteredProducts() {
     const query = state.query.trim().toLowerCase();
     const items = PRODUCTS.filter((p) => (state.filter === "all" || p.category === state.filter) && (!query || (p.name + " " + p.english).toLowerCase().includes(query)));
-    items.sort((a,b) => {
-      for (const sort of state.sorts) {
-        const difference = sort === "protein" ? b.protein-a.protein
-          : sort === "sodium" ? a.sodium-b.sodium
-          : sort === "efficiency" ? b.protein/b.kcal-a.protein/a.kcal
-          : a.kcal-b.kcal;
-        if (difference !== 0) return difference;
-      }
-      return 0;
-    });
+    items.sort((a,b) => state.sort === "protein" ? b.protein-a.protein
+      : state.sort === "sodium" ? a.sodium-b.sodium
+      : state.sort === "efficiency" ? b.protein/b.kcal-a.protein/a.kcal
+      : a.kcal-b.kcal);
     return items;
   }
   function renderProducts() {
@@ -436,22 +430,11 @@
       }
       const sort = event.target.closest("[data-sort]");
       if (sort) {
-        if (!state.sortTouched) {
-          state.sortTouched = true;
-          state.sorts = sort.dataset.sort === "kcal" ? [] : [sort.dataset.sort];
-        } else {
-          const sortIndex = state.sorts.indexOf(sort.dataset.sort);
-          if (sortIndex >= 0) state.sorts.splice(sortIndex,1);
-          else state.sorts.push(sort.dataset.sort);
-        }
+        state.sort = sort.dataset.sort;
         document.querySelectorAll("[data-sort]").forEach((el) => {
-          const priority = state.sorts.indexOf(el.dataset.sort);
-          const active = priority >= 0;
+          const active = el.dataset.sort === state.sort;
           el.classList.toggle("selected",active);
           el.setAttribute("aria-pressed",String(active));
-          const rank = el.querySelector(".sort-priority");
-          rank.textContent = active ? String(priority + 1) : "";
-          rank.classList.toggle("visible",active);
         });
         renderProducts(); return;
       }
