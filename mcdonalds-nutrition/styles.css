@@ -42,12 +42,9 @@ a { color: inherit; }
 .hero-copy { position:relative; z-index:2; align-self:center; }
 .eyebrow { display:flex; align-items:center; gap:8px; margin:0 0 13px; color:var(--green); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .eyebrow.small { margin-bottom:5px; font-size:10px; letter-spacing:.11em; }
-.dot, .official-dot, .live-dot { width:8px; height:8px; border-radius:50%; background:var(--red); }
+.dot, .live-dot { width:8px; height:8px; border-radius:50%; background:var(--red); }
 .hero h1 { margin:0; font-size:clamp(32px,4.2vw,51px); line-height:1.12; letter-spacing:-.055em; }
 .hero h1 em { color:var(--red); font-style:normal; }
-.hero-text { max-width:540px; margin:16px 0 18px; color:#5d6259; font-size:15px; }
-.hero-pills { display:flex; flex-wrap:wrap; gap:8px; }
-.hero-pills span { padding:6px 11px; border:1px solid rgba(49,79,64,.14); border-radius:999px; background:rgba(255,255,255,.64); color:var(--green); font-size:11px; font-weight:700; }
 .hero-art { position:relative; min-height:230px; }
 .sun-disc { position:absolute; top:5px; right:23px; width:205px; height:205px; border-radius:50%; background:#ffdfa1; }
 .burger { position:absolute; top:49px; right:51px; display:flex; flex-direction:column; align-items:center; width:183px; filter:drop-shadow(0 14px 10px rgba(102,69,24,.13)); transform:rotate(7deg); }
@@ -66,9 +63,6 @@ a { color: inherit; }
 .art-spark { position:absolute; color:var(--red); font-weight:900; }
 .spark-one { top:20px; left:34px; font-size:25px; }
 .spark-two { right:0; top:71px; color:#dfa82e; font-size:20px; }
-.data-note { display:flex; align-items:center; gap:10px; margin:0 0 24px; padding:12px 17px; border:1px solid #dce8d9; border-radius:14px; background:#f0f6ed; color:#435c48; font-size:12px; }
-.data-note .official-dot { flex:0 0 auto; background:#4a8055; }
-.data-note a { margin-left:auto; white-space:nowrap; color:var(--green); font-weight:800; text-decoration:none; }
 .panel { border:1px solid var(--line); border-radius:22px; background:var(--paper); box-shadow:0 5px 22px rgba(53,47,33,.04); }
 .targets-panel { margin-bottom:43px; padding:22px 25px 25px; }
 .panel-heading, .section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
@@ -86,7 +80,6 @@ a { color: inherit; }
 .target-divider { margin:17px 0 13px; border-top:1px solid var(--line); }
 .target-subheading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .target-subheading h3 { margin:0; font-size:14px; letter-spacing:-.02em; }
-.target-subheading p { margin:0; color:var(--muted); font-size:10px; }
 .target-grid { display:grid; grid-template-columns:repeat(3,minmax(130px,1fr)) minmax(225px,1.35fr); gap:11px; margin-top:17px; }
 .target-field { display:flex; flex-direction:column; gap:6px; color:#474c44; font-size:12px; font-weight:750; }
 .target-field small { color:#85887f; font-size:10px; }
@@ -228,16 +221,12 @@ a { color: inherit; }
   .page-shell { width:calc(100% - 28px); padding-bottom:210px; }
   .hero { grid-template-columns:1fr; min-height:0; margin-top:13px; padding:25px 22px 21px; border-radius:23px; }
   .hero h1 { font-size:clamp(30px,8vw,42px); }
-  .hero-text { max-width:390px; margin:12px 0 14px; font-size:13px; }
   .hero-art { min-height:163px; margin-top:2px; }
   .sun-disc { top:-3px; right:calc(50% - 88px); width:165px; height:165px; }
   .burger { top:29px; right:calc(50% - 77px); transform:scale(.82) rotate(7deg); transform-origin:top center; }
   .art-note { right:calc(50% - 140px); bottom:0; font-size:11px; }
   .spark-one { top:6px; left:calc(50% - 125px); }
   .spark-two { top:33px; right:calc(50% - 140px); }
-  .data-note { align-items:flex-start; gap:8px; padding:11px 12px; font-size:10px; line-height:1.45; }
-  .data-note .official-dot { margin-top:4px; }
-  .data-note a { display:none; }
   .targets-panel { margin-bottom:34px; padding:17px 15px; border-radius:18px; }
   .panel-heading, .section-heading { align-items:flex-start; }
   .panel-heading h2, .section-heading h2 { font-size:19px; }
@@ -247,7 +236,6 @@ a { color: inherit; }
   .profile-field input, .profile-field select { min-height:42px; padding:0 9px; font-size:13px; }
   .profile-note, .profile-privacy { font-size:9px; }
   .target-subheading { align-items:flex-start; flex-direction:column; gap:2px; }
-  .target-subheading p { font-size:9px; }
   .target-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:13px; }
   .target-field { gap:5px; font-size:10px; }
   .target-field input { min-height:42px; padding:0 8px; font-size:13px; }

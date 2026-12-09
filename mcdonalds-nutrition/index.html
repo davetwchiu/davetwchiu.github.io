@@ -10,7 +10,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261209-copy-cleanup">
   <script src="./app.js?v=20261208-daily-references" defer></script>
 </head>
 <body>
@@ -26,8 +26,6 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> 香港麥當勞 · 點餐小幫手</p>
         <h1 id="page-title">今餐想點？<br><em>逐款加包，營養即時計。</em></h1>
-        <p class="hero-text">選擇你想食的包，份量、熱量、蛋白質和鈉會即時更新。想走配料或加肉，也可以試算。</p>
-        <div class="hero-pills"><span>17 款官方包類</span><span>不用登入</span><span>本機可離線使用</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="sun-disc"></div>
@@ -35,13 +33,8 @@
         <div class="art-note">今餐<br>自己話事</div><div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✳</div>
       </div>
     </section>
-    <section class="data-note" aria-label="資料狀態">
-      <span class="official-dot"></span>
-      <span><strong>官方完整包類數據：</strong>每款一個，不包括飲品和配菜；資料核對日期 <time datetime="2026-12-08">2026 年 12 月 8 日</time>。</span>
-      <a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港官方包類目錄 ↗</a>
-    </section>
     <section class="targets-panel panel" aria-labelledby="targets-title">
-      <div class="panel-heading"><div><p class="eyebrow small">非必填 · 個人資料只在此頁計算</p><h2 id="targets-title">你的每日參考</h2></div><p class="muted">填寫後，餐點會顯示每日參考百分比。</p></div>
+      <div class="panel-heading"><div><h2 id="targets-title">你的每日參考</h2></div><p class="muted">填寫後，餐點會顯示每日參考百分比。</p></div>
       <div class="profile-grid">
         <label class="profile-field"><span>性別 <small>參考表分類</small></span><select id="profile-sex"><option value="">未選擇</option><option value="male">男</option><option value="female">女</option><option value="unspecified">不指定</option></select></label>
         <label class="profile-field"><span>年齡 <small>歲</small></span><input id="profile-age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="例如 30"></label>
@@ -51,7 +44,7 @@
       <p class="profile-note">熱量採香港衞生署引用的《中國居民膳食營養素參考攝入量（2023版）》成人參考，按性別、年齡和活動量；屬群體參考值，沒有按體重調整。蛋白質按體重 × 0.83 g/kg/日；鈉按成人每日不多於 2,000 mg。只供一般成人參考；未涵蓋18歲以下、懷孕或哺乳期及特殊健康狀況。</p>
       <p class="profile-privacy">個人資料只留在目前頁面，不會儲存或上傳。</p>
       <div class="target-divider"></div>
-      <div class="target-subheading"><h3>今餐自訂目標</h3><p>留空即不比較；不會預設目標。</p></div>
+      <div class="target-subheading"><h3>今餐自訂目標</h3></div>
       <div class="target-grid">
         <label class="target-field"><span>熱量上限 <small>kcal</small></span><input id="target-kcal" type="number" min="0" step="10" inputmode="decimal" placeholder="未設定"></label>
         <label class="target-field"><span>蛋白質至少 <small>g</small></span><input id="target-protein" type="number" min="0" step="1" inputmode="decimal" placeholder="未設定"></label>
@@ -60,7 +53,7 @@
       </div>
     </section>
     <section class="menu-section" aria-labelledby="menu-title">
-      <div class="section-heading"><div><p class="eyebrow small">先揀包，再調配料</p><h2 id="menu-title">包類餐牌 <span class="count-tag">17 款</span></h2></div><button id="reset-order" class="text-button" type="button">清除點餐 ↺</button></div>
+      <div class="section-heading"><div><h2 id="menu-title">包類餐牌 <span class="count-tag">17 款</span></h2></div><button id="reset-order" class="text-button" type="button">清除點餐 ↺</button></div>
       <div class="menu-tools">
         <label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">搜尋包類</span><input id="search-products" type="search" placeholder="搜尋：魚柳、雞腿、芝士…" autocomplete="off"></label>
         <div class="filter-chips" role="group" aria-label="按類別篩選">
