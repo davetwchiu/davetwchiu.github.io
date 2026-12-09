@@ -462,8 +462,18 @@
       renderRememberState();
     });
   }
+  function resetProfileInputs() {
+    state.profile = { sex:"", age:null, weight:null, activity:"medium", weightChange:0, targetWeeks:12 };
+    $("#profile-sex").value = "";
+    $("#profile-age").value = "";
+    $("#profile-weight").value = "";
+    $("#profile-activity").value = "medium";
+    $("#profile-weight-change").value = "0";
+    $("#profile-target-weeks").value = "12";
+  }
   function init() {
     safeRead();
+    resetProfileInputs();
     renderCombos(); bindEvents(); renderAll();
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   }

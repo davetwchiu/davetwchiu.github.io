@@ -1,11 +1,11 @@
 "use strict";
 
-const CACHE_NAME = "hk-mcd-nutrition-2026-12-09-v5";
+const CACHE_NAME = "hk-mcd-nutrition-2026-12-09-v6";
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css?v=20261209-weight-goal-ui",
-  "./app.js?v=20261209-weight-goal-ui",
+  "./app.js?v=20261209-profile-reset",
   "./manifest.webmanifest",
   "./icon.svg",
   "./apple-touch-icon.png",
