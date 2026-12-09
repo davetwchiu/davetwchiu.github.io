@@ -103,6 +103,8 @@ a { color: inherit; }
 .sort-row { display:flex; align-items:center; gap:7px; margin:0 0 13px; color:var(--muted); font-size:11px; }
 .sort-row > span { margin-right:2px; font-weight:700; }
 .sort-button { min-height:30px; padding:0 10px; font-size:10px; }
+.sort-priority { display:none; place-items:center; min-width:14px; height:14px; margin-left:4px; padding:0 3px; border-radius:999px; background:var(--yellow); color:var(--green); font-size:9px; font-weight:850; line-height:1; }
+.sort-priority.visible { display:inline-grid; }
 .product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .product-card { min-width:0; padding:16px 17px 13px; border:1px solid var(--line); border-radius:17px; background:var(--paper); box-shadow:0 4px 14px rgba(53,47,33,.035); }
 .product-main { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }

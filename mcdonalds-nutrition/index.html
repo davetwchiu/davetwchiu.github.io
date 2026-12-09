@@ -10,8 +10,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261209-weight-goal-ui">
-  <script src="./app.js?v=20261209-profile-reset" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261209-multi-sort">
+  <script src="./app.js?v=20261209-multi-sort" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -54,7 +54,7 @@
           <button class="chip active" type="button" data-filter="all" aria-pressed="true">全部</button><button class="chip" type="button" data-filter="牛肉" aria-pressed="false">牛肉</button><button class="chip" type="button" data-filter="雞肉" aria-pressed="false">雞肉</button><button class="chip" type="button" data-filter="其他" aria-pressed="false">其他</button>
         </div>
       </div>
-      <div class="sort-row"><span>排序</span><button type="button" class="sort-button selected" data-sort="kcal">低熱量</button><button type="button" class="sort-button" data-sort="protein">高蛋白</button><button type="button" class="sort-button" data-sort="sodium">低鈉</button><button type="button" class="sort-button" data-sort="efficiency">蛋白效率</button></div>
+      <div class="sort-row" role="group" aria-label="排序優先次序"><span>排序</span><button type="button" class="sort-button selected" data-sort="kcal" aria-pressed="true">低熱量<span class="sort-priority visible" aria-hidden="true">1</span></button><button type="button" class="sort-button" data-sort="protein" aria-pressed="false">高蛋白<span class="sort-priority" aria-hidden="true"></span></button><button type="button" class="sort-button" data-sort="sodium" aria-pressed="false">低鈉<span class="sort-priority" aria-hidden="true"></span></button><button type="button" class="sort-button" data-sort="efficiency" aria-pressed="false">蛋白效率<span class="sort-priority" aria-hidden="true"></span></button></div>
       <div id="product-list" class="product-grid" aria-live="polite"></div><p id="no-products" class="empty-state" hidden>找不到符合的包類，試下其他搜尋字眼。</p>
     </section>
     <section class="sauce-section panel" aria-labelledby="sauce-title">

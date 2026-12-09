@@ -73,7 +73,7 @@
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
     profile:{ sex:"", age:null, weight:null, activity:"medium", weightChange:0, targetWeeks:12 },
-    sort:"kcal", filter:"all", query:"", remember:false
+    sorts:["kcal"], filter:"all", query:"", remember:false
   };
   const $ = (selector, root) => (root || document).querySelector(selector);
   const productById = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
@@ -278,7 +278,6 @@
     const specs = allModifierSpecs(product);
     const typeBadges = badge("official","香港官方整包");
     const variantBadge = product.officialNoSauce ? badge("official","官方走醬版本") : "";
-    const sortValue = state.sort === "protein" ? product.protein : state.sort === "sodium" ? product.sodium : state.sort === "efficiency" ? product.protein/product.kcal : product.kcal;
     const modHtml = specs.map((spec) => {
       const model = MODELS[spec.model], current = selected[spec.key] || 0, active = !!current;
       const mark = badge(model.type === "difference" ? "difference" : model.type === "overseas" ? "overseas" : "unknown",model.source);
@@ -292,7 +291,7 @@
     }).join("");
     const noSauceHint = product.officialNoSauce ? '<p class="modifier-note">這是香港官方公布的走醬整包版本；計算直接用此款數字，沒有用醬包份量估算。</p>' : "";
     const customSummary = specs.length ? "自訂食材 · 含差分／海外參考" : "暫無可靠食材拆分";
-    return '<article class="product-card" data-product-id="' + product.id + '" data-category="' + product.category + '" data-sort-value="' + sortValue + '">' +
+    return '<article class="product-card" data-product-id="' + product.id + '" data-category="' + product.category + '">' +
       '<div class="product-main"><div class="product-name"><h3>' + product.name + '</h3><p>' + product.english + '</p><div class="product-badges">' + typeBadges + variantBadge + '</div></div>' +
       '<div class="stepper" aria-label="' + product.name + '數量"><button type="button" data-action="quantity" data-id="' + product.id + '" data-delta="-1" aria-label="減少' + product.name + '">−</button><output aria-live="polite">' + qty + '</output><button type="button" data-action="quantity" data-id="' + product.id + '" data-delta="1" aria-label="增加' + product.name + '">+</button></div></div>' +
       '<div class="nutrition-strip"><div class="nutrition-cell"><span>熱量</span><strong>' + fmtNumber(product.kcal) + '<small>kcal</small></strong></div><div class="nutrition-cell"><span>蛋白質</span><strong>' + fmtNumber(product.protein) + '<small>g</small></strong></div><div class="nutrition-cell"><span>鈉</span><strong>' + fmtNumber(product.sodium) + '<small>mg</small></strong></div></div>' +
@@ -303,10 +302,14 @@
     const query = state.query.trim().toLowerCase();
     const items = PRODUCTS.filter((p) => (state.filter === "all" || p.category === state.filter) && (!query || (p.name + " " + p.english).toLowerCase().includes(query)));
     items.sort((a,b) => {
-      if (state.sort === "protein") return b.protein-a.protein;
-      if (state.sort === "sodium") return a.sodium-b.sodium;
-      if (state.sort === "efficiency") return b.protein/b.kcal-a.protein/a.kcal;
-      return a.kcal-b.kcal;
+      for (const sort of state.sorts) {
+        const difference = sort === "protein" ? b.protein-a.protein
+          : sort === "sodium" ? a.sodium-b.sodium
+          : sort === "efficiency" ? b.protein/b.kcal-a.protein/a.kcal
+          : a.kcal-b.kcal;
+        if (difference !== 0) return difference;
+      }
+      return 0;
     });
     return items;
   }
@@ -433,8 +436,18 @@
       }
       const sort = event.target.closest("[data-sort]");
       if (sort) {
-        state.sort = sort.dataset.sort;
-        document.querySelectorAll("[data-sort]").forEach((el) => el.classList.toggle("selected",el === sort));
+        const sortIndex = state.sorts.indexOf(sort.dataset.sort);
+        if (sortIndex >= 0) state.sorts.splice(sortIndex,1);
+        else state.sorts.push(sort.dataset.sort);
+        document.querySelectorAll("[data-sort]").forEach((el) => {
+          const priority = state.sorts.indexOf(el.dataset.sort);
+          const active = priority >= 0;
+          el.classList.toggle("selected",active);
+          el.setAttribute("aria-pressed",String(active));
+          const rank = el.querySelector(".sort-priority");
+          rank.textContent = active ? String(priority + 1) : "";
+          rank.classList.toggle("visible",active);
+        });
         renderProducts(); return;
       }
       const action = event.target.closest("[data-action]");
