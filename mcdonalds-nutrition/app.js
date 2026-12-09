@@ -9,6 +9,12 @@
     { maxAge:120, male:{ low:1800, medium:2200, high:null }, female:{ low:1500, medium:1750, high:null } }
   ];
   const PROTEIN_TARGET_G_PER_KG = { low:1.0, medium:1.2, high:1.6 };
+  const KCAL_PER_KG_CHANGE = 7700;
+  const MAX_DAILY_KCAL_ADJUSTMENT = 300;
+  const MIN_DAILY_KCAL_TARGET = 1000;
+  const DAILY_KCAL_ROUNDING = 50;
+  const MIN_GOAL_WEIGHT = 1;
+  const MAX_GOAL_WEIGHT = 300;
 
   const PRODUCTS = [
     { id:"200039", name:"漢堡飽", english:"Hamburger", category:"牛肉", kcal:239, protein:12.4, sodium:412, bun:"regular", beef:1, pickle:true, onion:true, inSauce:"茄汁（堡內份量未知）" },
@@ -67,7 +73,7 @@
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
     targets:{ kcal:null, protein:null, sodium:null },
-    profile:{ sex:"", age:null, weight:null, activity:"medium" },
+    profile:{ sex:"", age:null, weight:null, activity:"medium", weightChange:0, targetWeeks:12 },
     sort:"kcal", filter:"all", query:"", remember:false
   };
   const $ = (selector, root) => (root || document).querySelector(selector);
@@ -76,17 +82,42 @@
   const nutrientLabels = { kcal:"熱量", protein:"蛋白質", sodium:"鈉" };
   const nutrientUnits = { kcal:"kcal", protein:"g", sodium:"mg" };
 
+  function baseDailyKcal(profile) {
+    const adult = Number.isInteger(profile.age) && profile.age >= 18;
+    if (adult && (profile.sex === "male" || profile.sex === "female") && profile.activity) {
+      const group = ADULT_ENERGY_REFERENCES.find((item) => profile.age <= item.maxAge);
+      return group ? group[profile.sex][profile.activity] : null;
+    }
+    return null;
+  }
+  function weightGoalCalculation(profile) {
+    const delta = profile.weightChange;
+    const weeks = profile.targetWeeks;
+    const deltaValid = Number.isFinite(delta) && Math.abs(delta) <= 300 && Math.abs(delta * 2 - Math.round(delta * 2)) < 1e-8;
+    const weeksValid = Number.isInteger(weeks) && weeks >= 4 && weeks <= 52;
+    const targetWeight = deltaValid && profile.weight !== null ? profile.weight + delta : null;
+    const targetWeightValid = targetWeight === null || (targetWeight >= MIN_GOAL_WEIGHT && targetWeight <= MAX_GOAL_WEIGHT);
+    let error = null;
+    if (!deltaValid) error = "weight-change";
+    else if (!weeksValid) error = "weeks";
+    else if (!targetWeightValid) error = "target-weight";
+
+    const baseKcal = baseDailyKcal(profile);
+    const rawAdjustment = error === null ? delta * KCAL_PER_KG_CHANGE / (weeks * 7) : null;
+    const capped = rawAdjustment !== null && Math.abs(rawAdjustment) > MAX_DAILY_KCAL_ADJUSTMENT;
+    const adjustment = rawAdjustment === null ? null : Math.max(-MAX_DAILY_KCAL_ADJUSTMENT, Math.min(MAX_DAILY_KCAL_ADJUSTMENT, rawAdjustment));
+    const unroundedTarget = baseKcal !== null && adjustment !== null ? baseKcal + adjustment : null;
+    const roundedTarget = unroundedTarget === null ? null : Math.round(unroundedTarget / DAILY_KCAL_ROUNDING) * DAILY_KCAL_ROUNDING;
+    const floorApplied = roundedTarget !== null && roundedTarget < MIN_DAILY_KCAL_TARGET;
+    const kcal = roundedTarget === null ? null : Math.max(MIN_DAILY_KCAL_TARGET, roundedTarget);
+    return { baseKcal, kcal, targetWeight, targetWeightValid, deltaValid, weeksValid, error, capped, floorApplied };
+  }
   function dailyReferences() {
     const profile = state.profile;
     const adult = Number.isInteger(profile.age) && profile.age >= 18;
     const proteinMultiplier = PROTEIN_TARGET_G_PER_KG[profile.activity];
-    let kcal = null;
-    if (adult && (profile.sex === "male" || profile.sex === "female") && profile.activity) {
-      const group = ADULT_ENERGY_REFERENCES.find((item) => profile.age <= item.maxAge);
-      kcal = group ? group[profile.sex][profile.activity] : null;
-    }
     return {
-      kcal,
+      kcal:weightGoalCalculation(profile).kcal,
       protein:adult && profile.weight !== null && Number.isFinite(proteinMultiplier) ? profile.weight * proteinMultiplier : null,
       sodium:adult ? 2000 : null
     };
@@ -99,7 +130,7 @@
     if (reference !== null) {
       const low = range[0] / reference * 100;
       const high = range[1] / reference * 100;
-      const label = key === "protein" ? "每日目標 " + fmtNumber(reference) + " g · " : "每日參考 ";
+      const label = key === "protein" ? "每日目標 " + fmtNumber(reference) + " g · " : key === "kcal" ? "每日目標 " : "每日參考 ";
       if (Math.abs(range[1] - range[0]) < 0.0001) return label + " 約 " + Math.round(low) + "%";
       const lowPct = Math.floor(low + 1e-8);
       const highPct = Math.ceil(high - 1e-8);
@@ -113,6 +144,10 @@
       if (profile.sex !== "male" && profile.sex !== "female") return "選擇性別看比例";
       if (!profile.activity) return "選擇活動量看比例";
       if (profile.age >= 65 && profile.activity === "high") return "來源未列此參考值";
+      const goal = weightGoalCalculation(profile);
+      if (goal.error === "weight-change") return "體重目標按 0.5 kg 調整";
+      if (goal.error === "weeks") return "達標時間需為 4–52 星期";
+      if (goal.error === "target-weight") return "目標體重需為 1–300 kg";
     }
     if (key === "protein" && profile.weight === null) return "輸入體重看比例";
     if (key === "protein" && !profile.activity) return "選擇活動量看比例";
@@ -330,6 +365,7 @@
   function renderTotals() {
     const summary = orderTotals(state.quantities,state.sauceQuantities);
     const references = dailyReferences();
+    renderWeightGoalSummary();
     $("#item-count").textContent = summary.itemCount ? summary.itemCount + " 份" : "未選包類";
     $("#totals").innerHTML = nutrients.map((key) => setMetricCard(key,summary.total[key],references[key])).join("");
     const statuses = summary.hasItems ? nutrients.map((key) => targetMessage(key,summary.total[key],state.targets[key])).filter(Boolean) : [];
@@ -341,6 +377,22 @@
   function renderRememberState() {
     $("#remember-choice").checked = state.remember;
     $("#remember-note").textContent = state.remember ? "只記點餐及今餐目標；個人資料不會儲存" : "預設不儲存；開啟只記點餐及今餐目標";
+  }
+  function renderWeightGoalSummary() {
+    const goal = weightGoalCalculation(state.profile);
+    const parts = [];
+    if (goal.error === "weight-change") parts.push("體重目標按 0.5 kg 調整");
+    else {
+      if (goal.targetWeight !== null && goal.targetWeightValid) parts.push("目標體重 " + fmtNumber(goal.targetWeight) + " kg");
+      if (goal.error === "weeks") parts.push("達標時間需為 4–52 星期");
+      else if (goal.error === "target-weight") parts.push("目標體重需為 1–300 kg");
+      else if (goal.kcal !== null) parts.push("每日熱量目標 " + fmtNumber(goal.kcal) + " kcal");
+      if (goal.capped) parts.push("需延長達標時間");
+      if (goal.floorApplied) parts.push("已限制最低熱量");
+    }
+    const output = $("#weight-goal-summary");
+    output.textContent = parts.join(" · ");
+    output.hidden = parts.length === 0;
   }
   function renderAll() { renderProducts(); renderSauces(); renderTotals(); renderRememberState(); }
   function changeQuantity(map,id,delta) {
@@ -378,6 +430,14 @@
   function setProfile(key,raw) {
     if (key === "sex" || key === "activity") state.profile[key] = raw;
     else if (raw === "") state.profile[key] = null;
+    else if (key === "weightChange") {
+      const value = Number(raw);
+      state.profile.weightChange = Number.isFinite(value) && Math.abs(value) <= 300 && Math.abs(value * 2 - Math.round(value * 2)) < 1e-8 ? value : null;
+    }
+    else if (key === "targetWeeks") {
+      const value = Number(raw);
+      state.profile.targetWeeks = Number.isInteger(value) && value >= 4 && value <= 52 ? value : null;
+    }
     else {
       const value = Number(raw);
       const max = key === "age" ? 120 : 300;
@@ -420,6 +480,8 @@
     $("#profile-age").addEventListener("input",(event) => setProfile("age",event.target.value));
     $("#profile-weight").addEventListener("input",(event) => setProfile("weight",event.target.value));
     $("#profile-activity").addEventListener("change",(event) => setProfile("activity",event.target.value));
+    $("#profile-weight-change").addEventListener("input",(event) => setProfile("weightChange",event.target.value));
+    $("#profile-target-weeks").addEventListener("input",(event) => setProfile("targetWeeks",event.target.value));
     $("#remember-choice").addEventListener("change",(event) => {
       state.remember = event.target.checked;
       if (state.remember) saveState();
