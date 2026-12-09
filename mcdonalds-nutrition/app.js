@@ -92,11 +92,14 @@
     };
   }
   function dailyShareText(key,range,reference) {
-    if (range === null) return (key === "protein" ? "目標比例" : "每日比例") + "：未能估算（含未知值）";
+    if (range === null) {
+      if (key === "protein" && reference !== null) return "每日目標 " + fmtNumber(reference) + " g · 比例未能估算（含未知值）";
+      return (key === "protein" ? "目標比例" : "每日比例") + "：未能估算（含未知值）";
+    }
     if (reference !== null) {
       const low = range[0] / reference * 100;
       const high = range[1] / reference * 100;
-      const label = key === "protein" ? "每日目標" : "每日參考";
+      const label = key === "protein" ? "每日目標 " + fmtNumber(reference) + " g · " : "每日參考 ";
       if (Math.abs(range[1] - range[0]) < 0.0001) return label + " 約 " + Math.round(low) + "%";
       const lowPct = Math.floor(low + 1e-8);
       const highPct = Math.ceil(high - 1e-8);
