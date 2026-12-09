@@ -3,45 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f03c2d">
+  <meta name="theme-color" content="#f6c445">
   <meta name="description" content="香港麥當勞17款包類營養計算器。按數量點餐，即時比較熱量、蛋白質和鈉。">
   <meta name="apple-mobile-web-app-title" content="營養一眼睇">
   <title>麥當勞點餐計算器｜營養一眼睇</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261209-red-cards-v2">
-  <script src="./app.js?v=20261209-red-cards-v2" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261209-single-sort">
+  <script src="./app.js?v=20261209-single-sort" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#top" aria-label="返回頁首">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <h1 class="brand-title">營養一眼睇</h1>
+      <span>營養一眼睇</span>
     </a>
-    <a class="top-link" href="#combo-title">建議配搭</a>
+    <a class="top-link" href="#sources">資料來源</a>
   </header>
   <main id="top" class="page-shell">
-    <section id="menu" class="menu-section" aria-labelledby="menu-title">
-      <div class="section-heading"><div><h2 id="menu-title">包類餐牌 <span class="count-tag">17 款</span></h2></div><button id="reset-order" class="text-button" type="button">清除點餐 ↺</button></div>
-      <div class="menu-tools">
-        <label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">搜尋包類</span><input id="search-products" type="search" placeholder="搜尋：魚柳、雞腿、芝士…" autocomplete="off"></label>
-        <div class="filter-chips" role="group" aria-label="按類別篩選">
-          <button class="chip active" type="button" data-filter="all" aria-pressed="true">全部</button><button class="chip" type="button" data-filter="牛肉" aria-pressed="false">牛肉</button><button class="chip" type="button" data-filter="雞肉" aria-pressed="false">雞肉</button><button class="chip" type="button" data-filter="其他" aria-pressed="false">其他</button>
-        </div>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> 香港麥當勞 · 點餐小幫手</p>
+        <h1 id="page-title">今餐想點？<br><em>逐款加包，營養即時計。</em></h1>
       </div>
-      <div class="sort-row">
-        <label for="sort-products">排序</label>
-        <select id="sort-products" aria-label="排序餐牌">
-          <option value="kcal">熱量：由低至高</option>
-          <option value="protein">蛋白質：由高至低</option>
-          <option value="sodium">鈉：由低至高</option>
-          <option value="efficiency">蛋白效率：由高至低</option>
-        </select>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun-disc"></div>
+        <div class="burger"><div class="bun-top"><b></b><b></b><b></b><b></b><b></b></div><div class="lettuce"></div><div class="cheese"></div><div class="patty"></div><div class="bun-bottom"></div></div>
+        <div class="art-note">今餐<br>自己話事</div><div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✳</div>
       </div>
-      <div id="product-list" class="product-grid" aria-live="polite"></div><p id="no-products" class="empty-state" hidden>找不到符合的包類，試下其他搜尋字眼。</p>
     </section>
-    <section id="targets" class="targets-panel panel" aria-labelledby="targets-title">
+    <section class="targets-panel panel" aria-labelledby="targets-title">
       <div class="panel-heading"><div><h2 id="targets-title">你的每日參考</h2></div><p class="muted">填寫後，餐點會顯示每日參考百分比。</p></div>
       <div class="profile-grid">
         <label class="profile-field"><span>性別 <small>參考表分類</small></span><select id="profile-sex" autocomplete="off"><option value="">未選擇</option><option value="male">男</option><option value="female">女</option><option value="unspecified">不指定</option></select></label>
@@ -53,6 +45,17 @@
       </div>
       <p id="weight-goal-summary" class="profile-note" aria-live="polite" hidden></p>
       <label class="remember-control"><input id="remember-choice" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span><strong>記住此裝置上的點餐</strong><small id="remember-note">預設不儲存；開啟只記點餐</small></span></label>
+    </section>
+    <section class="menu-section" aria-labelledby="menu-title">
+      <div class="section-heading"><div><h2 id="menu-title">包類餐牌 <span class="count-tag">17 款</span></h2></div><button id="reset-order" class="text-button" type="button">清除點餐 ↺</button></div>
+      <div class="menu-tools">
+        <label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">搜尋包類</span><input id="search-products" type="search" placeholder="搜尋：魚柳、雞腿、芝士…" autocomplete="off"></label>
+        <div class="filter-chips" role="group" aria-label="按類別篩選">
+          <button class="chip active" type="button" data-filter="all" aria-pressed="true">全部</button><button class="chip" type="button" data-filter="牛肉" aria-pressed="false">牛肉</button><button class="chip" type="button" data-filter="雞肉" aria-pressed="false">雞肉</button><button class="chip" type="button" data-filter="其他" aria-pressed="false">其他</button>
+        </div>
+      </div>
+      <div class="sort-row" role="group" aria-label="排序方式"><span>排序</span><button type="button" class="sort-button selected" data-sort="kcal" aria-pressed="true">低熱量</button><button type="button" class="sort-button" data-sort="protein" aria-pressed="false">高蛋白</button><button type="button" class="sort-button" data-sort="sodium" aria-pressed="false">低鈉</button><button type="button" class="sort-button" data-sort="efficiency" aria-pressed="false">蛋白效率</button></div>
+      <div id="product-list" class="product-grid" aria-live="polite"></div><p id="no-products" class="empty-state" hidden>找不到符合的包類，試下其他搜尋字眼。</p>
     </section>
     <section class="sauce-section panel" aria-labelledby="sauce-title">
       <div class="section-heading"><div><p class="eyebrow small">獨立醬汁包 · 香港官方數據</p><h2 id="sauce-title">想另外加醬？</h2></div><p class="muted">按每份官方醬包計算，與漢堡內的醬汁份量分開。</p></div>
@@ -79,12 +82,7 @@
       </details>
     </section>
   </main>
-  <aside id="order-dock" class="order-dock" aria-label="目前點餐合計"><div class="dock-inner"><div class="dock-title"><span class="live-dot"></span><strong>你這餐</strong><span id="item-count">未選包類</span></div><div id="totals" class="total-grid" aria-live="polite"></div><div id="target-status" class="target-status" aria-live="polite"></div></div></aside>
-  <nav class="bottom-nav" aria-label="快速導覽">
-    <a href="#menu-title"><span class="nav-symbol" aria-hidden="true">▦</span><span>餐牌</span></a>
-    <button id="summary-toggle" type="button" aria-controls="order-dock" aria-expanded="true"><span class="nav-symbol" aria-hidden="true">◎</span><span>餐單總結</span></button>
-    <a href="#targets-title"><span class="nav-symbol" aria-hidden="true">◉</span><span>個人目標</span></a>
-  </nav>
+  <aside class="order-dock" aria-label="目前點餐合計"><div class="dock-inner"><div class="dock-title"><span class="live-dot"></span><strong>你這餐</strong><span id="item-count">未選包類</span></div><div id="totals" class="total-grid" aria-live="polite"></div><div id="target-status" class="target-status" aria-live="polite"></div></div></aside>
   <footer class="footer"><p>香港麥當勞 · 營養資料截至 2026-12-08</p><a href="#top">返回頁首 ↑</a></footer>
 </body>
 </html>
