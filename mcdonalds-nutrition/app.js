@@ -295,7 +295,7 @@
       '<div class="product-main"><div class="product-name"><h3>' + product.name + '</h3><p>' + product.english + '</p><div class="product-badges">' + typeBadges + variantBadge + '</div></div>' +
       '<div class="stepper" aria-label="' + product.name + '數量"><button type="button" data-action="quantity" data-id="' + product.id + '" data-delta="-1" aria-label="減少' + product.name + '">−</button><output aria-live="polite">' + qty + '</output><button type="button" data-action="quantity" data-id="' + product.id + '" data-delta="1" aria-label="增加' + product.name + '">+</button></div></div>' +
       '<div class="nutrition-strip"><div class="nutrition-cell"><span>熱量</span><strong>' + fmtNumber(product.kcal) + '<small>kcal</small></strong></div><div class="nutrition-cell"><span>蛋白質</span><strong>' + fmtNumber(product.protein) + '<small>g</small></strong></div><div class="nutrition-cell"><span>鈉</span><strong>' + fmtNumber(product.sodium) + '<small>mg</small></strong></div></div>' +
-      '<div class="product-bottom"><span class="per-serving">每個 · 官方完整包數值</span><span class="per-serving">營養只計此包</span></div>' +
+      '<div class="product-bottom"><span class="per-serving">每個 · 官方完整包數值</span></div>' +
       '<details class="product-details"><summary>' + customSummary + '</summary><div class="modifier-list">' + noSauceHint + modHtml + '</div></details></article>';
   }
   function filteredProducts() {
@@ -428,16 +428,6 @@
         });
         renderProducts(); return;
       }
-      const sort = event.target.closest("[data-sort]");
-      if (sort) {
-        state.sort = sort.dataset.sort;
-        document.querySelectorAll("[data-sort]").forEach((el) => {
-          const active = el.dataset.sort === state.sort;
-          el.classList.toggle("selected",active);
-          el.setAttribute("aria-pressed",String(active));
-        });
-        renderProducts(); return;
-      }
       const action = event.target.closest("[data-action]");
       if (!action) return;
       const type = action.dataset.action;
@@ -449,6 +439,12 @@
       renderAll(); saveState();
     });
     $("#search-products").addEventListener("input",(event) => { state.query = event.target.value; renderProducts(); });
+    $("#sort-products").addEventListener("change",(event) => { state.sort = event.target.value; renderProducts(); });
+    $("#summary-toggle").addEventListener("click",() => {
+      const expanded = $("#summary-toggle").getAttribute("aria-expanded") === "true";
+      $("#order-dock").classList.toggle("compact",expanded);
+      $("#summary-toggle").setAttribute("aria-expanded",String(!expanded));
+    });
     $("#reset-order").addEventListener("click",clearOrder);
     $("#profile-sex").addEventListener("change",(event) => setProfile("sex",event.target.value));
     $("#profile-age").addEventListener("input",(event) => setProfile("age",event.target.value));
