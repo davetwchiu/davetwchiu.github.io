@@ -75,18 +75,9 @@ a { color: inherit; }
 .profile-field select { text-overflow:ellipsis; }
 .profile-field input:focus, .profile-field select:focus { border-color:#bd8f1b; box-shadow:0 0 0 3px rgba(245,197,68,.18); }
 .profile-field input::placeholder { color:#adb0a7; }
-.profile-note, .profile-privacy { margin:11px 0 0; color:#70756c; font-size:10px; line-height:1.55; }
-.profile-privacy { margin-top:4px; color:#526453; }
-.target-divider { margin:17px 0 13px; border-top:1px solid var(--line); }
-.target-subheading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.target-subheading h3 { margin:0; font-size:14px; letter-spacing:-.02em; }
-.target-grid { display:grid; grid-template-columns:repeat(3,minmax(130px,1fr)) minmax(225px,1.35fr); gap:11px; margin-top:17px; }
-.target-field { display:flex; flex-direction:column; gap:6px; color:#474c44; font-size:12px; font-weight:750; }
-.target-field small { color:#85887f; font-size:10px; }
-.target-field input { width:100%; min-height:44px; padding:0 12px; border:1px solid #dedfd5; border-radius:11px; outline:none; background:#fff; color:var(--ink); font-size:14px; }
-.target-field input:focus, .search-box:focus-within { border-color:#bd8f1b; box-shadow:0 0 0 3px rgba(245,197,68,.18); }
-.target-field input::placeholder { color:#adb0a7; }
-.remember-control { display:flex; align-items:center; gap:10px; align-self:end; min-height:44px; padding:7px 11px; border:1px solid #e9e5d9; border-radius:12px; background:#fbfaf5; cursor:pointer; }
+.profile-note { margin:11px 0 0; color:#70756c; font-size:10px; line-height:1.55; }
+.remember-control { display:flex; align-items:center; gap:10px; align-self:end; width:100%; min-height:44px; margin-top:17px; padding:7px 11px; border:1px solid #e9e5d9; border-radius:12px; background:#fbfaf5; cursor:pointer; }
+.search-box:focus-within { border-color:#bd8f1b; box-shadow:0 0 0 3px rgba(245,197,68,.18); }
 .remember-control input { position:absolute; width:1px; height:1px; opacity:0; }
 .checkmark { display:grid; flex:0 0 19px; width:19px; height:19px; place-items:center; border:1px solid #b9beb1; border-radius:5px; background:#fff; }
 .remember-control input:checked + .checkmark { border-color:var(--green); background:var(--green); }
@@ -212,8 +203,6 @@ a { color: inherit; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @media (max-width: 850px) {
   .profile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .target-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .remember-control { grid-column:1/-1; justify-self:start; }
   .combo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 650px) {
@@ -234,11 +223,7 @@ a { color: inherit; }
   .profile-grid { gap:8px; margin-top:12px; }
   .profile-field { gap:5px; font-size:10px; }
   .profile-field input, .profile-field select { min-height:42px; padding:0 9px; font-size:13px; }
-  .profile-note, .profile-privacy { font-size:9px; }
-  .target-subheading { align-items:flex-start; flex-direction:column; gap:2px; }
-  .target-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:13px; }
-  .target-field { gap:5px; font-size:10px; }
-  .target-field input { min-height:42px; padding:0 8px; font-size:13px; }
+  .profile-note { font-size:9px; }
   .remember-control { width:100%; }
   .menu-section, .sauce-section, .combo-section { margin-bottom:35px; }
   .section-heading { gap:8px; }
@@ -285,10 +270,6 @@ a { color: inherit; }
   .profile-field { flex-direction:row; align-items:center; justify-content:space-between; }
   .profile-field > span { max-width:43%; }
   .profile-field input, .profile-field select { width:57%; }
-  .target-grid { grid-template-columns:1fr; }
-  .target-field { flex-direction:row; align-items:center; justify-content:space-between; }
-  .target-field input { width:54%; }
-  .remember-control { grid-column:auto; }
   .nutrition-cell { padding:6px; }
   .nutrition-cell strong { font-size:13px; }
   .total-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }

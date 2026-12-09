@@ -10,8 +10,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261209-copy-cleanup">
-  <script src="./app.js?v=20261209-weight-goal" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261209-weight-goal-ui">
+  <script src="./app.js?v=20261209-weight-goal-ui" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -36,24 +36,15 @@
     <section class="targets-panel panel" aria-labelledby="targets-title">
       <div class="panel-heading"><div><h2 id="targets-title">你的每日參考</h2></div><p class="muted">填寫後，餐點會顯示每日參考百分比。</p></div>
       <div class="profile-grid">
-        <label class="profile-field"><span>性別 <small>參考表分類</small></span><select id="profile-sex"><option value="">未選擇</option><option value="male">男</option><option value="female">女</option><option value="unspecified">不指定</option></select></label>
-        <label class="profile-field"><span>年齡 <small>歲</small></span><input id="profile-age" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="例如 30"></label>
-        <label class="profile-field"><span>體重 <small>kg</small></span><input id="profile-weight" type="number" min="1" max="300" step="0.1" inputmode="decimal" placeholder="例如 60"></label>
-        <label class="profile-field"><span>生活活動量 <small>按日常活動</small></span><select id="profile-activity"><option value="">未選擇</option><option value="low">低：多數時間坐</option><option value="medium" selected>中：常走動</option><option value="high">高：體力工作／大量運動</option></select></label>
-        <label class="profile-field"><span>體重目標 <small>± kg</small></span><input id="profile-weight-change" type="number" min="-300" max="300" step="0.5" value="0" inputmode="decimal"></label>
-        <label class="profile-field"><span>達標時間 <small>星期</small></span><input id="profile-target-weeks" type="number" min="4" max="52" step="1" value="12" inputmode="numeric"></label>
+        <label class="profile-field"><span>性別 <small>參考表分類</small></span><select id="profile-sex" autocomplete="off"><option value="">未選擇</option><option value="male">男</option><option value="female">女</option><option value="unspecified">不指定</option></select></label>
+        <label class="profile-field"><span>年齡 <small>歲</small></span><input id="profile-age" type="number" min="1" max="120" step="1" inputmode="numeric" autocomplete="off" placeholder="例如 30"></label>
+        <label class="profile-field"><span>體重 <small>kg</small></span><input id="profile-weight" type="number" min="1" max="300" step="0.1" inputmode="decimal" autocomplete="off" placeholder="例如 60"></label>
+        <label class="profile-field"><span>生活活動量 <small>按日常活動</small></span><select id="profile-activity" autocomplete="off"><option value="">未選擇</option><option value="low">低：多數時間坐</option><option value="medium" selected>中：常走動</option><option value="high">高：體力工作／大量運動</option></select></label>
+        <label class="profile-field"><span>體重目標 <small>± kg</small></span><input id="profile-weight-change" type="number" min="-300" max="300" step="0.5" value="0" inputmode="decimal" autocomplete="off"></label>
+        <label class="profile-field"><span>達標時間 <small>星期</small></span><input id="profile-target-weeks" type="number" min="4" max="52" step="1" value="12" inputmode="numeric" autocomplete="off"></label>
       </div>
       <p id="weight-goal-summary" class="profile-note" aria-live="polite" hidden></p>
-      <p class="profile-note">熱量基準採香港衞生署引用的《中國居民膳食營養素參考攝入量（2023版）》成人群體參考，按性別、年齡和活動量。蛋白質為實用攝取目標：低／中／高活動量按體重 × 1.0／1.2／1.6 g/kg/日，非官方統一膳食參考值或攝取上限；鈉按成人每日不多於 2,000 mg。只供一般成人參考；未涵蓋18歲以下、懷孕或哺乳期及特殊健康狀況。</p>
-      <p class="profile-privacy">個人資料只留在目前頁面，不會儲存或上傳。</p>
-      <div class="target-divider"></div>
-      <div class="target-subheading"><h3>今餐自訂目標</h3></div>
-      <div class="target-grid">
-        <label class="target-field"><span>熱量上限 <small>kcal</small></span><input id="target-kcal" type="number" min="0" step="10" inputmode="decimal" placeholder="未設定"></label>
-        <label class="target-field"><span>蛋白質至少 <small>g</small></span><input id="target-protein" type="number" min="0" step="1" inputmode="decimal" placeholder="未設定"></label>
-        <label class="target-field"><span>鈉上限 <small>mg</small></span><input id="target-sodium" type="number" min="0" step="50" inputmode="decimal" placeholder="未設定"></label>
-        <label class="remember-control"><input id="remember-choice" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span><strong>記住此裝置上的點餐</strong><small id="remember-note">預設不儲存；開啟只記點餐及今餐目標</small></span></label>
-      </div>
+      <label class="remember-control"><input id="remember-choice" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span><strong>記住此裝置上的點餐</strong><small id="remember-note">預設不儲存；開啟只記點餐</small></span></label>
     </section>
     <section class="menu-section" aria-labelledby="menu-title">
       <div class="section-heading"><div><h2 id="menu-title">包類餐牌 <span class="count-tag">17 款</span></h2></div><button id="reset-order" class="text-button" type="button">清除點餐 ↺</button></div>
@@ -86,7 +77,7 @@
           <div class="source-links"><p><a href="https://www.mcdonalds.com.hk/nutrition_category/burgers/" target="_blank" rel="noreferrer">香港麥當勞包類營養目錄 ↗</a></p><p><a href="https://www.mcdonalds.com.hk/en/nutrition_category/condiment/" target="_blank" rel="noreferrer">香港麥當勞醬汁營養目錄 ↗</a></p><p><a href="https://www.chp.gov.hk/files/pdf/exn_nutp_058b.pdf" target="_blank" rel="noreferrer">香港衞生署：中國DRIs 2023成人熱量參考 ↗</a></p><p><a href="https://www.cfs.gov.hk/english/nutrient/nutrient.php" target="_blank" rel="noreferrer">香港食安中心：成人鈉參考及蛋白質背景 ↗</a></p><p><a href="https://www.efsa.europa.eu/sites/default/files/2017_09_DRVs_summary_report.pdf#page=19" target="_blank" rel="noreferrer">EFSA：健康成人蛋白質 PRI 0.83 g/kg/日（一般參考）↗</a></p><p><a href="https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf" target="_blank" rel="noreferrer">ESPEN：健康老年人蛋白質 1.0–1.2 g/kg/日指引 ↗</a></p><p><a href="https://pubmed.ncbi.nlm.nih.gov/28698222/" target="_blank" rel="noreferrer">阻力訓練統合分析：群體估算約 1.6 g/kg/日（非個人門檻）↗</a></p><p><a href="https://github.com/davetwchiu/david-knowledge-vault/blob/ea797caca900454b8bd1b2a5903be01ab691a12b/30%20Research/Hong%20Kong%20McDonalds%20Burger%20Nutrition%202026-12-08.md" target="_blank" rel="noreferrer">食材差分、海外參考及估算限制（2026-12-08）↗</a></p><p><a href="https://mcdonaldsnutrition.com/mcdonalds-mcdouble" target="_blank" rel="noreferrer">海外漢堡食材參考 ↗</a></p></div>
           <p class="caution-note">獨立醬包與漢堡內醬汁份量不同，不能直接互換。客製後數字是試算，並不代表餐廳一定接受該改法。完整包類數值也會隨產品配方更新。</p>
           <p class="caution-note">每日調整＝體重變化 × 7,700 ÷（星期 × 7）；限制 ±300 kcal/日，目標四捨五入至 50 kcal，最低 1,000 kcal。目標體重限 1–300 kg。此簡化模型不反映能量消耗隨時間及體重變化，亦不保證達標。參考：<a href="https://www.niddk.nih.gov/bwp" target="_blank" rel="noreferrer">NIDDK Body Weight Planner</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/21872751/" target="_blank" rel="noreferrer">Hall 等人 (2011)</a>。</p>
-          <p class="privacy-note">本頁是純前端工具，沒有登入、後端或追蹤分析。性別、年齡、體重、體重目標和達標時間只在目前頁面記憶體中計算，不會儲存或上傳；點餐及今餐自訂目標只有在開啟「記住此裝置上的點餐」後才會儲存在此瀏覽器。</p>
+          <p class="privacy-note">本頁是純前端工具，沒有登入、後端或追蹤分析。性別、年齡、體重、體重目標和達標時間只在目前頁面記憶體中計算，不會儲存或上傳；只有開啟「記住此裝置上的點餐」後，點餐才會儲存在此瀏覽器。</p>
         </div>
       </details>
     </section>

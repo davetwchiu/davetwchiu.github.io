@@ -72,7 +72,6 @@
 
   const state = {
     quantities:{}, sauceQuantities:{}, modifiers:{},
-    targets:{ kcal:null, protein:null, sodium:null },
     profile:{ sex:"", age:null, weight:null, activity:"medium", weightChange:0, targetWeeks:12 },
     sort:"kcal", filter:"all", query:"", remember:false
   };
@@ -163,11 +162,6 @@
     }
     return clean;
   }
-  function validTarget(value) {
-    if (value === null || value === undefined || value === "") return null;
-    const n = Number(value);
-    return Number.isFinite(n) && n >= 0 ? n : null;
-  }
   function safeRead() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -175,11 +169,6 @@
       state.quantities = validCounts(saved.quantities, PRODUCTS.map((p) => p.id));
       state.sauceQuantities = validCounts(saved.sauceQuantities, SAUCES.map((s) => s.id));
       state.modifiers = saved.modifiers && typeof saved.modifiers === "object" ? saved.modifiers : {};
-      state.targets = {
-        kcal:validTarget(saved.targets && saved.targets.kcal),
-        protein:validTarget(saved.targets && saved.targets.protein),
-        sodium:validTarget(saved.targets && saved.targets.sodium)
-      };
       state.remember = true;
     } catch (_) { state.remember = false; }
   }
@@ -188,7 +177,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         version:1, quantities:state.quantities, sauceQuantities:state.sauceQuantities,
-        modifiers:state.modifiers, targets:state.targets
+        modifiers:state.modifiers
       }));
     } catch (_) { $("#remember-note").textContent = "本機儲存不可用；此頁仍可照常計算"; }
   }
@@ -352,23 +341,13 @@
     const share = dailyShareText(key,range,reference);
     return '<div class="total-card' + (range === null ? " uncertain" : "") + '"><div class="total-row"><span>' + nutrientLabels[key] + '</span><strong>' + value + (range === null ? "" : ' <small>' + nutrientUnits[key] + '</small>') + '</strong></div><small class="daily-share' + (range === null ? " uncertain" : "") + '">' + share + '</small></div>';
   }
-  function targetMessage(key,range,target) {
-    if (target === null || target === undefined) return "";
-    if (range === null) return { text:nutrientLabels[key] + "：未能比較", className:"unknown" };
-    const isProtein = key === "protein";
-    const within = isProtein ? range[0] >= target : range[1] <= target;
-    const beyond = isProtein ? range[1] < target : range[0] > target;
-    if (within) return { text:nutrientLabels[key] + (isProtein ? "達到設定" : "低於上限"), className:"" };
-    if (beyond) return { text:nutrientLabels[key] + (isProtein ? "低於設定" : "高於上限"), className:"" };
-    return { text:nutrientLabels[key] + "估算範圍跨過設定值", className:"estimated" };
-  }
   function renderTotals() {
     const summary = orderTotals(state.quantities,state.sauceQuantities);
     const references = dailyReferences();
     renderWeightGoalSummary();
     $("#item-count").textContent = summary.itemCount ? summary.itemCount + " 份" : "未選包類";
     $("#totals").innerHTML = nutrients.map((key) => setMetricCard(key,summary.total[key],references[key])).join("");
-    const statuses = summary.hasItems ? nutrients.map((key) => targetMessage(key,summary.total[key],state.targets[key])).filter(Boolean) : [];
+    const statuses = [];
     if (summary.estimated && summary.hasItems) statuses.push({ text:"含食材估算", className:"estimated" });
     else if (summary.hasItems) statuses.push({ text:"官方完整包數據加總", className:"" });
     if (summary.unknown && summary.hasItems) statuses.push({ text:"有未知項目；不是零", className:"unknown" });
@@ -376,7 +355,7 @@
   }
   function renderRememberState() {
     $("#remember-choice").checked = state.remember;
-    $("#remember-note").textContent = state.remember ? "只記點餐及今餐目標；個人資料不會儲存" : "預設不儲存；開啟只記點餐及今餐目標";
+    $("#remember-note").textContent = state.remember ? "只記點餐；個人資料不會儲存" : "預設不儲存；開啟只記點餐";
   }
   function renderWeightGoalSummary() {
     const goal = weightGoalCalculation(state.profile);
@@ -414,8 +393,6 @@
   }
   function clearOrder() {
     state.quantities = {}; state.sauceQuantities = {}; state.modifiers = {};
-    state.targets = { kcal:null, protein:null, sodium:null };
-    $("#target-kcal").value = ""; $("#target-protein").value = ""; $("#target-sodium").value = "";
     if (!state.remember) { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
     renderAll(); saveState();
   }
@@ -426,7 +403,6 @@
     renderAll(); saveState();
     $("#menu-title").scrollIntoView({ behavior:"smooth", block:"start" });
   }
-  function setTarget(key,raw) { state.targets[key] = validTarget(raw); renderTotals(); saveState(); }
   function setProfile(key,raw) {
     if (key === "sex" || key === "activity") state.profile[key] = raw;
     else if (raw === "") state.profile[key] = null;
@@ -473,9 +449,6 @@
     });
     $("#search-products").addEventListener("input",(event) => { state.query = event.target.value; renderProducts(); });
     $("#reset-order").addEventListener("click",clearOrder);
-    $("#target-kcal").addEventListener("input",(event) => setTarget("kcal",event.target.value));
-    $("#target-protein").addEventListener("input",(event) => setTarget("protein",event.target.value));
-    $("#target-sodium").addEventListener("input",(event) => setTarget("sodium",event.target.value));
     $("#profile-sex").addEventListener("change",(event) => setProfile("sex",event.target.value));
     $("#profile-age").addEventListener("input",(event) => setProfile("age",event.target.value));
     $("#profile-weight").addEventListener("input",(event) => setProfile("weight",event.target.value));
@@ -491,9 +464,6 @@
   }
   function init() {
     safeRead();
-    $("#target-kcal").value = state.targets.kcal === null ? "" : state.targets.kcal;
-    $("#target-protein").value = state.targets.protein === null ? "" : state.targets.protein;
-    $("#target-sodium").value = state.targets.sodium === null ? "" : state.targets.sodium;
     renderCombos(); bindEvents(); renderAll();
     if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   }
